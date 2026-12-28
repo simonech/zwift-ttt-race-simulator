@@ -32,7 +32,7 @@ public class ZwoExporter
             OmitXmlDeclaration = false
         };
 
-        using var stringWriter = new StringWriter();
+        using var stringWriter = new Utf8StringWriter();
         using (var writer = XmlWriter.Create(stringWriter, settings))
         {
             writer.WriteStartDocument();
@@ -72,7 +72,16 @@ public class ZwoExporter
             var zwoContent = ExportToZwo(riderName, steps);
             var fileName = GetWorkoutFileName(riderName);
             var filePath = Path.Combine(outputDirectory, fileName);
-            File.WriteAllText(filePath, zwoContent);
+            File.WriteAllText(filePath, zwoContent, Encoding.UTF8);
         }
     }
+
+private sealed class Utf8StringWriter : StringWriter
+{
+    private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
+
+    public override Encoding Encoding => Utf8NoBom;
 }
+
+}
+
